@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>El vitral de mi niña</title>
+<meta name="claude:search" content="Vitral interactivo con cartas de virtudes, Navidad 2026">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Lora',Georgia,serif;color:#fbe9d8;background:radial-gradient(ellipse at 50% 38%,#2b1a3f 0%,#150d26 55%,#080512 100%);-webkit-tap-highlight-color:transparent;user-select:none}
+#dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,7vw,40px);color:#f6c9d6;text-align:center;line-height:1;text-shadow:0 0 18px rgba(240,120,160,.5)}
+.hint{font-size:13px;font-style:italic;opacity:.8;text-align:center;margin:6px 0 4px;min-height:18px;transition:opacity .5s}
+svg#rose{width:min(94vw,66vh,560px);height:auto;overflow:visible;touch-action:manipulation}
+.pane{cursor:pointer;transition:fill .8s,filter .8s,opacity .6s;stroke:#0b0713;stroke-width:3.5;stroke-linejoin:round}
+.pane.off{fill:#2a1f3d;animation:breathe 3.2s ease-in-out infinite}
+.pane.on{filter:drop-shadow(0 0 9px var(--c))}
+@keyframes breathe{0%,100%{fill:#2a1f3d}50%{fill:#3d2c59}}
+.pane.pop{animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.07)}100%{transform:scale(1)}}
+.lbl{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:12.5px;fill:#fff;text-anchor:middle;pointer-events:none;opacity:.0;transition:opacity .8s;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
+.ic{font-size:22px;text-anchor:middle;pointer-events:none;fill:#7d6a99;transition:fill .8s}
+.lit .ic{fill:#fff}.lit .lbl{opacity:1}
+#rays{transform-origin:0 0;animation:spin 60s linear infinite;opacity:0;transition:opacity 2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#core{transition:fill 1.5s,filter 1.5s}
+#modal{position:fixed;inset:0;background:rgba(5,2,12,.7);display:none;align-items:center;justify-content:center;padding:14px;z-index:5;backdrop-filter:blur(3px)}
+#modal.on{display:flex}
+.paper{position:relative;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:#fff6ec;color:#5a3b30;border-radius:12px;padding:26px 24px 20px;box-shadow:0 0 60px var(--c,#e8587f);animation:up .5s ease;user-select:text}
+@keyframes up{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
+.paper h2{font-family:'Cormorant Garamond',serif;font-size:32px;text-align:center;line-height:1.05;color:var(--c)}
+.paper .sub{text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b98a2f;margin:4px 0 14px}
+.verse{border-left:3px solid #c9973b;background:#fff;padding:10px 12px;margin-bottom:14px;font-style:italic;font-size:14.5px;line-height:1.5;border-radius:0 6px 6px 0;opacity:0;animation:fade 1.2s .3s forwards}
+.verse b{display:block;font-style:normal;font-size:12px;margin-top:4px;color:#b98a2f}
+@keyframes fade{to{opacity:1}}
+.paper p{font-size:15px;line-height:1.62;margin-bottom:11px;min-height:1px}
+.saint{font-size:13.5px!important;background:#fdeaf0;padding:9px 11px;border-radius:8px;opacity:0}
+.saint.show,.sig.show{opacity:1;transition:opacity 1s}
+.sig{text-align:right;font-style:italic;color:var(--c);opacity:0}
+.close{display:block;margin:10px auto 0;border:0;background:var(--c);color:#fff;font-family:inherit;font-size:14px;padding:9px 22px;border-radius:20px;cursor:pointer}
+#fin{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:6;background:radial-gradient(circle,rgba(40,25,15,.93),rgba(8,5,18,.97) 75%)}
+#fin.on{display:flex;animation:fade 2s forwards}
+#fin div{max-width:420px}
+#fin h2{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,9vw,52px);color:#ffe2a0;text-shadow:0 0 24px rgba(255,200,100,.7);margin-bottom:14px}
+#fin p{font-size:16px;line-height:1.65;margin-bottom:12px;color:#fff0e0}
+#fin button{margin-top:8px;border:1px solid #ffe2a0;background:none;color:#ffe2a0;font-family:inherit;font-size:14px;padding:9px 22px;border-radius:20px;cursor:pointer}
+</style></head>
+<body>
+<canvas id="dust"></canvas>
+<div class="wrap">
+<h1>El vitral de mi niña</h1>
+<div class="hint" id="hint">Tocá un vidrio para encenderlo ✝</div>
+<svg id="rose" viewBox="-230 -230 460 460"></svg>
+</div>
+<div id="modal"><div class="paper" id="paper"></div></div>
+<div id="fin"><div>
+<h2>Amén ✝</h2>
+<p>Encendiste los nueve vidrios, mi niña. Cada uno es algo que Dios puso en vos y que yo tengo la suerte de ver todos los días.</p>
+<p>Que Él te cuide siempre, a vos y a tu familia, y que algún día nos deje rezar juntos en persona.</p>
+<p>Te amo muchísimo, mi Corazón De Mango. Feliz Navidad.</p>
+<p style="font-style:italic;color:#f6c9d6">Tuyo, Bauty</p>
+<button onclick="document.getElementById('fin').classList.remove('on')">Volver al vitral</button>
+</div></div>
+<script>
+var L=[{"t": "Caridad", "ic": "♥", "v": "Este es mi mandamiento: Que os améis unos a otros, como yo os he amado.", "r": "Juan 15, 12", "s": "Santa Teresa de Calcuta decía que no todos podemos hacer cosas grandes, pero sí cosas pequeñas con mucho amor. Eso es la caridad de todos los días.", "c": ["Mi amor, el amor tuyo no tiene nada de grande ni de ruidoso. Está en lo chiquito: un audio a la hora justa, un “¿ya comiste?”, un “cuidate mucho”.", "Y eso, según la fe que vos practicás, vale muchísimo. Las cosas pequeñas hechas con amor son las más grandes.", "Yo me acostumbré a que me quieran así, y ya no sé vivir sin eso jaja. Gracias, wawa."]}, {"t": "Paciencia", "ic": "⌛", "v": "Gozosos en la esperanza; sufridos en la tribulación; constantes en la oración.", "r": "Romanos 12, 12", "s": "San Pío de Pietrelcina aconsejaba rezar, esperar y no preocuparse. Una paciencia que descansa en Dios.", "c": ["Bebota, esperar es de lo más difícil que hay, y vos lo hacés muy bien. Esperás mis mensajes cuando me atraso, esperás el día en que nos veamos, esperás sin dejar de querer.", "La Biblia llama a eso ser constantes, y es una virtud de las difíciles.", "Yo quiero estar a la altura de tu paciencia. Prometo que la espera va a valer la pena."]}, {"t": "Fe", "ic": "✝", "v": "Si tuviereis fe como un grano de mostaza, diréis a este monte: Pásate de aquí allá, y se pasará; y nada os será imposible.", "r": "Mateo 17, 20", "s": "San Agustín enseñó a creer para entender. La fe no es lo contrario de pensar: es una luz para ver más lejos.", "c": ["Pookie, a mí me conmueve cómo creés. No hace falta que sea una fe enorme: Jesús dice que con una semillita de mostaza alcanza.", "Y creo que la tuya ya movió una montaña, porque nos juntó a dos personas que estaban a miles de kilómetros.", "Gracias por contagiarme las ganas de creer, de rezar y de confiar."]}, {"t": "Esperanza", "ic": "✦", "v": "Y el Dios de esperanza os llene de todo gozo y paz en el creer, para que abundéis en esperanza por el poder del Espíritu Santo.", "r": "Romanos 15, 13", "s": "San Juan Pablo II empezó su pontificado diciéndole al mundo: “¡No tengan miedo!”. La esperanza cristiana es confiar sin miedo.", "c": ["Mi niña, cuando pienso en México me late el corazón distinto. Y cuando pienso en el abrazo que nos debemos, más todavía.", "Esa ilusión es esperanza de la buena: la que pone fecha en el corazón aunque todavía no esté en el calendario.", "No tengamos miedo, ¿sí? Dios nos juntó, y no nos va a dejar a mitad de camino."]}, {"t": "Dulzura", "ic": "❀", "v": "Mas el fruto del Espíritu es amor, gozo, paz, paciencia, benignidad, bondad, fe, mansedumbre, templanza.", "r": "Gálatas 5, 22-23", "s": "San Juan Bosco educaba a los chicos con cariño y alegría, no con miedo. Para él, la bondad y la dulzura eran el mejor método.", "c": ["Gigi, hay gente que es buena y gente que es dulce, y vos sos las dos. Se nota en tu voz, en cómo escribís, en cómo me decís mi nombre.", "San Pablo cuenta la mansedumbre entre los frutos del Espíritu, o sea que es algo que Dios mismo va sembrando.", "Yo estoy cosechando ese fruto todos los días, y no me canso de agradecerlo."]}, {"t": "Fortaleza", "ic": "♛", "v": "No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo; siempre te ayudaré, siempre te sustentaré.", "r": "Isaías 41, 10", "s": "Santa Catalina de Siena, una joven sin estudios formales, terminó aconsejando a papas y gobernantes. Hoy es Doctora de la Iglesia.", "c": ["Mi amor, la fortaleza de verdad casi nunca se ve. Es la de levantarse cada día, la de seguir cuando cuesta, la de sostener a los que quiere.", "Vos tenés esa. Y quiero que sepas que cuando te cansés, yo estoy para sostenerte a vos también.", "Dios dice “no temas, yo estoy contigo”. Y yo, desde acá, te lo digo con el mismo cariño."]}, {"t": "Mujer virtuosa", "ic": "♔", "v": "Se levantan sus hijos y la llaman bienaventurada; y su marido también la alaba: Muchas mujeres hicieron el bien; mas tú sobrepasas a todas.", "r": "Proverbios 31, 28-29", "s": "Santa Rosa de Lima, la primera santa de América, vivió con una fe grande en una vida sencilla.", "c": ["Mi Corazón De Mango, este versículo termina con una alabanza, y yo quiero firmarla con mi nombre.", "Si algún día tenemos familia, quiero que los hijos que tengamos digan que su mamá fue una mujer de fe, de ternura y de coraje.", "Y que su papá la alabó cada día, aunque sea con un mate y un “te amo” a las apuradas jaja."]}, {"t": "Gratitud", "ic": "☀", "v": "Alabad a Jehová, porque él es bueno; porque para siempre es su misericordia.", "r": "Salmo 107, 1", "s": "San Francisco de Asís alababa a Dios por el sol, la luna, el agua y el fuego en su Cántico de las criaturas.", "c": ["Mi niña, hoy se me ocurre darle gracias a Dios por cosas chiquitas: el 31 de agosto, cuando te dije “te amo” por primera vez. El 11:11. Una videollamada cualquiera.", "Y por vos, que sos la razón de casi todo lo bueno que me pasó este año.", "Si algún día me preguntan qué fue lo mejor de 2026, ya tengo la respuesta."]}, {"t": "Bajo el manto", "ic": "✿", "v": "Jehová te bendiga, y te guarde; Jehová haga resplandecer su rostro sobre ti, y tenga de ti misericordia; Jehová alce sobre ti su rostro, y ponga en ti paz.", "r": "Números 6, 24-26", "s": "En 1531 la Virgen de Guadalupe se apareció a san Juan Diego en el Tepeyac y es patrona de México y de toda América.", "c": ["Gigi, esta bendición es antigua y es la que quiero dejarte hoy. Que Dios te cuide, que te alumbre y que te dé paz.", "Que la Virgen de Guadalupe, la Madre de tu tierra, te abrace donde yo todavía no llego.", "Y que cuando tengas dudas, recuerdes que alguien del otro lado del mundo reza por vos.", "Te amo, mi niña. Feliz Navidad."]}];
+var COL=['#e8587f','#f0a830','#4a7fd6','#3fae7c','#9a63d0','#d6454b','#36b7c4','#e9c24a','#d95fb0'];
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('rose'),N=L.length,lit={};
+function P(r,a){return [r*Math.cos(a),r*Math.sin(a)]}
+function el(n,at,par){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);(par||svg).appendChild(e);return e}
+// defs
+var rays=el('g',{id:'rays'});
+for(var i=0;i<24;i++){var a=i*Math.PI/12,p1=P(430,a-0.05),p2=P(430,a+0.05);el('path',{d:'M0 0L'+p1.join(' ')+' '+p2.join(' ')+'Z',fill:'rgba(255,220,150,.13)'},rays)}
+el('circle',{r:214,fill:'#0d0818',stroke:'#c9973b','stroke-width':4});
+el('circle',{r:206,fill:'none',stroke:'#c9973b','stroke-width':1.2,'stroke-dasharray':'2 6'});
+var step=2*Math.PI/N,gap=0.035,r0=58,r1=196;
+for(var i=0;i<N;i++){
+ var a0=-Math.PI/2+i*step+gap,a1=-Math.PI/2+(i+1)*step-gap;
+ var A=P(r0,a0),B=P(r1,a0),C=P(r1,a1),D=P(r0,a1);
+ var g=el('g',{});
+ var p=el('path',{d:'M'+A+'L'+B+'A'+r1+' '+r1+' 0 0 1 '+C+'L'+D+'A'+r0+' '+r0+' 0 0 0 '+A+'Z','class':'pane off'},g);
+ p.style.transformOrigin='0 0';p.style.setProperty('--c',COL[i]);p.style.animationDelay=(i*0.35)+'s';
+ var m=(a0+a1)/2,ic=P(112,m),lb=P(160,m);
+ el('text',{x:ic[0],y:ic[1]+7,'class':'ic'},g).textContent=L[i].ic;
+ el('text',{x:lb[0],y:lb[1]+4,'class':'lbl'},g).textContent=L[i].t;
+ (function(i,g,p){g.addEventListener('click',function(){show(i,g,p)})})(i,g,p);
+ L[i].g=g;L[i].p=p;
+}
+el('circle',{r:50,id:'core',fill:'#241636',stroke:'#c9973b','stroke-width':3});
+var cross=el('text',{x:0,y:13,'text-anchor':'middle','font-size':'42',fill:'#c9973b',id:'cross'});cross.textContent='✝';
+function show(i,g,p){
+ var x=L[i];document.getElementById('hint').style.opacity=0;
+ var pe=document.getElementById('paper');pe.style.setProperty('--c',COL[i]);
+ pe.innerHTML='<h2>'+x.t+'</h2><div class="sub">Carta '+(i+1)+' de '+N+'</div><div class="verse">“'+x.v+'”<b>'+x.r+'</b></div><div id="txt"></div><p class="saint" id="sa">✝ '+x.s+'</p><p class="sig" id="sg">Tuyo, Bauty</p><button class="close" onclick="closeM()">Cerrar</button>';
+ document.getElementById('modal').classList.add('on');pe.scrollTop=0;
+ typeLetter(x.c);
+ if(!lit[i]){lit[i]=1;p.setAttribute('class','pane on pop');p.style.fill=COL[i];p.style.setProperty('--c',COL[i]);g.classList.add('lit');burst(i);upd()}
+}
+var timer;
+function typeLetter(ps){
+ clearTimeout(timer);var box=document.getElementById('txt'),pi=0,ci=0,cur=null;
+ function skip(){clearTimeout(timer);box.innerHTML=ps.map(function(t){return '<p>'+t+'</p>'}).join('');end()}
+ function end(){document.getElementById('sa').classList.add('show');document.getElementById('sg').classList.add('show')}
+ document.getElementById('paper').onclick=function(e){if(e.target.className!=='close')skip()};
+ (function tick(){
+  if(pi>=ps.length){end();return}
+  if(!cur){cur=document.createElement('p');box.appendChild(cur);ci=0}
+  cur.textContent=ps[pi].slice(0,++ci);
+  if(ci>=ps[pi].length){pi++;cur=null;timer=setTimeout(tick,350)}else timer=setTimeout(tick,16)
+ })();
+}
+function closeM(){clearTimeout(timer);document.getElementById('modal').classList.remove('on');
+ if(Object.keys(lit).length===N&&!window.__done){window.__done=1;setTimeout(function(){document.getElementById('fin').classList.add('on')},900)}}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeM()});
+function upd(){var n=Object.keys(lit).length;
+ document.getElementById('rays').style.opacity=Math.min(1,n/N);
+ var h=document.getElementById('hint');h.textContent=n===N?'El vitral está completo ✝':'Encendiste '+n+' de '+N+'. Tocá otro vidrio';
+ setTimeout(function(){h.style.opacity=.8},900);
+ var c=document.getElementById('core');
+ if(n===N){c.style.fill='#f6d27a';c.style.filter='drop-shadow(0 0 22px #ffd27a)';document.getElementById('cross').setAttribute('fill','#7a4a10')}
+}
+// dust + bursts
+var cv=document.getElementById('dust'),cx=cv.getContext('2d'),W,H,pts=[];
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+function mk(x,y,c,v){return {x:x,y:y,vx:(Math.random()-.5)*v,vy:-Math.random()*v*1.2-.2,r:Math.random()*2+1,l:1,d:.003+Math.random()*.01,c:c}}
+for(var i=0;i<60;i++){pts.push(mk(Math.random()*W,Math.random()*H,'255,220,150',.4));pts[i].l=Math.random()}
+function burst(i){var r=svg.getBoundingClientRect(),m=-Math.PI/2+(i+.5)*step,k=r.width/460,
+ x=(r.left+r.width/2+Math.cos(m)*150*k)*devicePixelRatio,y=(r.top+r.height/2+Math.sin(m)*150*k)*devicePixelRatio;
+ var h=COL[i].slice(1),c=parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4),16);
+ for(var j=0;j<70;j++){var q=mk(x,y,c,7*devicePixelRatio);q.vx=(Math.random()-.5)*9*devicePixelRatio;q.vy=(Math.random()-.5)*9*devicePixelRatio;q.d=.012+Math.random()*.012;pts.push(q)}}
+(function loop(){cx.clearRect(0,0,W,H);
+ var n=Object.keys(lit).length;
+ if(Math.random()<.15+n*.03)pts.push(mk(Math.random()*W,H+10,'255,220,150',.5*devicePixelRatio));
+ pts=pts.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.l-=p.d;return p.l>0&&p.y>-20});
+ pts.forEach(function(p){cx.fillStyle='rgba('+p.c+','+Math.max(0,p.l*.8)+')';cx.beginPath();cx.arc(p.x,p.y,p.r*devicePixelRatio,0,7);cx.fill()});
+ requestAnimationFrame(loop)})();
+// rays must sit behind: move to start
+svg.insertBefore(document.getElementById('rays'),svg.firstChild);
+</script></body></html>
